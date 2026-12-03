@@ -1121,6 +1121,10 @@ func writeIndexDefinition(dialect string, buf *bytes.Buffer, currentSchema strin
 	} else if isFulltextOrSpatialIndex {
 		buf.WriteString(index.IndexType + " ")
 	}
+	// SQL Server indexes are NONCLUSTERED unless stated otherwise.
+	if dialect == DialectSQLServer && strings.EqualFold(index.IndexType, "CLUSTERED") {
+		buf.WriteString("CLUSTERED ")
+	}
 	buf.WriteString("INDEX ")
 	if createConcurrently && dialect == DialectPostgres {
 		buf.WriteString("CONCURRENTLY ")

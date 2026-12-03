@@ -1,6 +1,7 @@
 package ddl
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
@@ -290,5 +291,36 @@ func assertCSVsAreIdentical(t *testing.T, gotDir, wantDir string, filepairs [][2
 		if diff := testutil.Diff(string(gotContents), string(wantContents)); diff != "" {
 			t.Error(testutil.Callers(), "\n"+filename, diff)
 		}
+	}
+}
+
+func TestWriteCreateIndexSQLServerClustered(t *testing.T) {
+	tests := []struct {
+		name  string
+		index Index
+		want  string
+	}{{
+		name: "clustered",
+		index: Index{
+			TableSchema: "dbo", TableName: "t", IndexName: "t_a_idx",
+			IndexType: "CLUSTERED", IsUnique: true, Columns: []string{"a"},
+		},
+		want: "CREATE UNIQUE CLUSTERED INDEX t_a_idx ON dbo.t (a);\n",
+	}, {
+		name: "nonclustered is the default",
+		index: Index{
+			TableSchema: "dbo", TableName: "t", IndexName: "t_a_idx",
+			IndexType: "NONCLUSTERED", Columns: []string{"a"},
+		},
+		want: "CREATE INDEX t_a_idx ON dbo.t (a);\n",
+	}}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			buf := &bytes.Buffer{}
+			writeCreateIndex(DialectSQLServer, buf, "", &tt.index, false)
+			if diff := testutil.Diff(buf.String(), tt.want); diff != "" {
+				t.Error(testutil.Callers(), diff)
+			}
+		})
 	}
 }

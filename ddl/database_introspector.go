@@ -618,7 +618,7 @@ func (dbi *DatabaseIntrospector) GetColumns() ([]Column, error) {
 			}
 			normalizedType, _, _ := normalizeColumnType(dbi.Dialect, column.ColumnType)
 			switch normalizedType {
-			case "VARBINARY", "BINARY", "NVARCHAR", "VARCHAR", "CHAR":
+			case "VARBINARY", "BINARY", "NVARCHAR", "VARCHAR", "NCHAR", "CHAR":
 				if column.CharacterLength == "-1" {
 					column.CharacterLength = "MAX"
 				}
